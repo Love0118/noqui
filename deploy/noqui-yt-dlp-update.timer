@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for a stable Noqui downloader release daily
+
+[Timer]
+OnCalendar=*-*-* 05:00:00 Asia/Seoul
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

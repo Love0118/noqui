@@ -139,6 +139,27 @@ wrapper path can delegate to the new versioned wrapper with the new runtime
 exported; update `noqui.env` to the direct versioned wrapper for future starts.
 This avoids dropping in-memory browser sessions through a service restart.
 
+The daily `noqui-yt-dlp-update.timer` checks at 05:00 Asia/Seoul with up to
+15 minutes of jitter. Install `deploy/update-yt-dlp.py` as
+`/opt/noqui/downloader/update-yt-dlp.py` and install the matching `.service` and
+`.timer` units. Create the root-owned `/opt/noqui/tools/noqui-yt-dlp` directory
+(mode `0755`) before starting the service. The updater uses the live service's
+environment file and runs the media probes as `noqui`.
+
+Run `systemctl start noqui-yt-dlp-update.service` once to seed the managed
+runtime. It verifies the official stable asset digest and tests a short source
+and a clipped source before changing the `current` symlink. After that run
+succeeds, set `NOQUI_YT_DLP_REAL` to
+`/opt/noqui/tools/noqui-yt-dlp/current/yt-dlp` and point any running service's
+existing launcher at the same path using the hot-swap procedure above. Enable
+the timer with `systemctl enable --now noqui-yt-dlp-update.timer`.
+
+Check `journalctl -u noqui-yt-dlp-update.service`. An unavailable probe or
+failed check leaves the active symlink untouched. If a probe video permanently
+disappears, replace its ID with a known public source in the same duration range.
+To roll back an applied release, stop the timer and atomically repoint `current`
+to an earlier version in `releases/`.
+
 Other observed tools:
 `/usr/bin/ffmpeg` 6.1.1 with libopus; `/usr/bin/ffprobe`; Node v24.14.1.
 Avoid obsolete `/usr/bin/yt-dlp` 2024.04.09. Official build tools,
