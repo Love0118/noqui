@@ -118,18 +118,22 @@ The YouTube jar authenticates ingestion only. Cached Opus playback uses the
 separate Noqui session and Minecraft authority leases; rotating the source jar
 does not expire a browser's already-authenticated listening session.
 
-The Noqui downloader is pinned to yt-dlp 2026.10.26 in the dedicated
-`/opt/noqui/tools/yt-dlp-2026.10.26` venv. The cookie-isolation wrapper selects
+The Noqui downloader is pinned to the official
+[yt-dlp 2026.12.06 release](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.06)
+at `/opt/noqui/tools/yt-dlp-2026.12.06/bin/yt-dlp`. The cookie-isolation wrapper selects
 `youtube:player_client=tv_samsung` for both metadata and resolved-JSON download
 invocations. This client requires yt-dlp 2026.10.21 or newer. The prior
 authenticated embedded-player route resolved metadata but returned HTTP 403
 for ordinary song downloads; changing bitrate or removing partial downloading
 did not repair it. The separate Moma downloader venv remains untouched.
 
-Use `python3 -m venv /opt/noqui/tools/yt-dlp-2026.10.26` and its Python to install
-`yt-dlp[default]==2026.10.26`, then verify a previously failing source through
-the actual two-stage Noqui ingest path. Set `NOQUI_YT_DLP_REAL` to its executable
-before using the new wrapper. Keep shared credentials outside this runtime.
+Install the release's `yt-dlp` Unix executable with mode `0755` after verifying
+its SHA-256 (`72dc239eb5d7706361f166198753981d5353ef2d44672d0a5034a57ce595b26d`).
+Set `NOQUI_YT_DLP_REAL` to that path and verify a previously failing source through
+metadata lookup, resolved-JSON download and Opus verification. The October 26
+build failed YouTube signature and `n` challenge solving on December 7, 2026,
+and returned no audio formats for affected submissions. The December 6 release
+processed those sources with the existing cookie jar and Node runtime.
 For a running quiz, a backed-up atomic launcher replacement at the existing
 wrapper path can delegate to the new versioned wrapper with the new runtime
 exported; update `noqui.env` to the direct versioned wrapper for future starts.
